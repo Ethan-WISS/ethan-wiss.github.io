@@ -83,17 +83,21 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     ctx.beginPath();
     for (const [x, y] of centers) hex(x, y);
     ctx.stroke();
-    // Hexagone visé : un peu agrandi, rempli de la couleur du fond pour masquer les lignes qu'il recouvre
+    // Hexagone visé agrandi, ses 6 voisins entraînés un peu ; remplis du fond pour masquer les lignes recouvertes
     if (focus) {
-      ctx.beginPath();
-      hex(focus[0], focus[1], 1.14);
-      ctx.fillStyle = getComputedStyle(hero).getPropertyValue('--bg');
-      ctx.fill();
-      ctx.fillStyle = 'rgb(153 153 153 / 0.18)';
-      ctx.fill();
-      ctx.strokeStyle = '#999';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      const bgc = getComputedStyle(hero).getPropertyValue('--bg');
+      const raise = (x: number, y: number, s: number, lw: number, glow: boolean) => {
+        ctx.beginPath();
+        hex(x, y, s);
+        ctx.fillStyle = bgc; ctx.fill();
+        if (glow) { ctx.fillStyle = 'rgb(153 153 153 / 0.18)'; ctx.fill(); }
+        ctx.strokeStyle = '#999'; ctx.lineWidth = lw; ctx.stroke();
+      };
+      for (const [x, y] of centers) {
+        const d = (x - focus[0]) ** 2 + (y - focus[1]) ** 2;
+        if (d > 0 && d < (W * 1.2) ** 2) raise(x, y, 1.05, 0.9, false);
+      }
+      raise(focus[0], focus[1], 1.22, 1.6, true);
     }
   };
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
@@ -107,6 +111,19 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   hero.addEventListener('pointerleave', () => { mouse = null; redraw(); });
   addEventListener('resize', redraw);
   draw();
+
+  // Soft skills : la cellule survolée entraîne légèrement ses voisines directes
+  const cells = [...hero.querySelectorAll<HTMLElement>('.cell')];
+  for (const cell of cells) {
+    cell.addEventListener('mouseenter', () => {
+      const a = cell.getBoundingClientRect();
+      for (const o of cells) {
+        const b = o.getBoundingClientRect();
+        o.classList.toggle('near', o !== cell && Math.hypot(a.x - b.x, a.y - b.y) < a.width * 1.3);
+      }
+    });
+    cell.addEventListener('mouseleave', () => cells.forEach((o) => o.classList.remove('near')));
+  }
 
   // Changement de thème : une seule vague partie du bouton ; ce sont les hexagones du fond qui se retournent,
   // derrière le contenu (canvas en z-index -1, aligné sur la grille de l'en-tête), verso = fond du nouveau thème
@@ -196,7 +213,8 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   .cell polygon { fill: var(--cell-fill); stroke: var(--cell-accent); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .cell span { position: relative; }
   /* Survol : la cellule passe devant et grandit un peu ; fond opaque pour cacher le contour des voisines dessous */
-  .cell:hover { z-index: 1; transform: scale(1.1); }
+  .cell:hover { z-index: 2; transform: scale(1.16); }
+  .cell.near { z-index: 1; transform: scale(1.025); }
   .cell:hover polygon { fill: color-mix(in srgb, var(--cell-accent) 18%, rgb(20 23 26)); }
   @media (max-width: 960px) {
     .hero-body { flex-direction: column; align-items: stretch; justify-content: center; }
