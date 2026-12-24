@@ -7,12 +7,12 @@
   --line: #9C917C;
   --text: #15191D;
   --muted: #3F464D;
-  --accent: #7A2B0C;
-  --accent-hover: #5E2008;
+  --accent: #E44E14;
+  --accent-hover: #B83C0C;
   --hex-grid-opacity: 0.55;
   /* Hexagones des soft skills : toujours foncés, orange vif */
   --cell-fill: rgb(20 23 26 / 0.9);
-  --cell-accent: #D1602D;
+  --cell-accent: #F07A45;
 
   --sans: 'Inter Variable', system-ui, sans-serif;
   --mono: 'Fira Code Variable', ui-monospace, monospace;
