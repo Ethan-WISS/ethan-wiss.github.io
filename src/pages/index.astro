@@ -59,9 +59,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       // Zoom fluide au survol (propriété CSS `scale`, animée image par image) ; rien dans les cartes projets.
       // [élément survolé, éléments qui grossissent (vide = lui-même), échelle, origine à gauche ?]
       const groups: [string, string, number, boolean][] = [
-        ['.tag:not(#projets *), .sidenav a, .next-arrow, .theme-toggle, .cta a, .nav-links a, footer a', '', 1.15, false],
+        ['.tag:not(#projets *), .next-arrow, .theme-toggle, .cta a, .nav-links a, footer a', '', 1.15, false],
         ['.hero h1, .hero .kicker, .hero .status, .hero .tagline', '', 1.08, true],
         ['.skills .row, .lang, .engagements li', '', 1.06, true],
+        ['.sidenav a', '.dot', 1.35, false],
         ['.timeline > li, #passions .grid > li', '.logo, .badge', 1.25, false],
         ['.timeline > li, #passions .grid > li', '.head > div, :scope > p', 1.06, true],
       ];
