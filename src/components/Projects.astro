@@ -82,7 +82,11 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
   const applyFilter = (keep: (li: HTMLLIElement) => boolean) => {
     items.forEach((li) => (li.hidden = !keep(li)));
     const current = cards.findIndex((c) => c.classList.contains('selected'));
-    if (items[current].hidden) select(cards.indexOf(visible()[0]));
+    if (items[current].hidden) {
+      pinned = -1;
+      cards.forEach((x) => x.classList.remove('pinned'));
+      select(cards.indexOf(visible()[0]));
+    }
   };
 
   const setActive = (btn: HTMLButtonElement | null) =>
@@ -91,9 +95,14 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
       b.setAttribute('aria-pressed', String(b === btn));
     });
 
+  // Survol = aperçu. Clic = épingler : le survol des autres cases ne change plus le panneau,
+  // on peut donc aller jusqu'au lien du dépôt. Re-cliquer la même case la libère.
+  let pinned = -1;
   cards.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => select(i));
+    c.addEventListener('mouseenter', () => { if (pinned < 0) select(i); });
     c.addEventListener('click', () => {
+      pinned = pinned === i ? -1 : i;
+      cards.forEach((x, j) => x.classList.toggle('pinned', j === pinned));
       select(i);
       // Sur petit écran le panneau est sous la grille : l'amener à l'écran
       if (narrow.matches) panels[i].scrollIntoView({ block: 'nearest' });
@@ -156,6 +165,8 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
   .card-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; hyphens: auto; overflow-wrap: break-word; }
   .card-meta { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
   .card.selected .card-title { color: var(--accent); }
+  /* Épinglé : barre plus épaisse */
+  .card.pinned { box-shadow: inset 5px 0 0 var(--accent); }
 
   /* Toutes les fiches dans la même case : hauteur fixe = la plus longue, pas de saut au survol */
   .detail { display: grid; }
