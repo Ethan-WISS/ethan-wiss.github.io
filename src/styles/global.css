@@ -144,10 +144,5 @@ a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent);
 /* Icônes SVG : servent de masque, prennent la couleur d'accent */
 .badge .icon { width: 26px; height: 26px; background: var(--accent); mask: var(--logo) center / contain no-repeat; }
 
-/* Survol : textes, logos et images grossissent un peu (changement instantané) ; rien dans les cartes projets */
-:is(.tag, .badge, .next-arrow, .theme-toggle, .cta a, .nav-links a, footer a):hover { transform: scale(1.08); }
+/* Éléments qui grossissent au survol (zoom fluide en JS, voir index.astro) */
 :is(.nav-links a, footer a) { display: inline-block; }
-.lang:hover, .engagements li:hover { transform: scale(1.05); transform-origin: left center; }
-:is(.timeline, .grid) > li:hover :is(.logo, .badge) { transform: scale(1.12); }
-:is(.timeline, .grid) > li:hover :is(.head > div, > p) { transform: scale(1.04); transform-origin: left center; }
-#projets :is(.tag, .badge):hover, #projets li:hover :is(.badge, .head > div, > p) { transform: none; }

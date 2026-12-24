@@ -53,5 +53,41 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         }),
       );
     </script>
+    <script>
+      // Zoom fluide au survol (propriété CSS `scale`, animée image par image) ; rien dans les cartes projets.
+      // [élément survolé, éléments qui grossissent (vide = lui-même), échelle, origine à gauche ?]
+      const groups: [string, string, number, boolean][] = [
+        ['.tag:not(#projets *), .next-arrow, .theme-toggle, .cta a, .nav-links a, footer a', '', 1.15, false],
+        ['.hero h1, .hero .kicker, .hero .status, .hero .tagline', '', 1.08, true],
+        ['.skills .row, .lang, .engagements li', '', 1.06, true],
+        ['.timeline > li, #passions .grid > li', '.logo, .badge', 1.25, false],
+        ['.timeline > li, #passions .grid > li', '.head > div, :scope > p', 1.06, true],
+      ];
+      const state = new Map<HTMLElement, { v: number; to: number }>();
+      let last = 0, running = false;
+      const tick = (now: number) => {
+        const k = 1 - Math.exp(-(now - (last || now)) / 70); // rattrape ~75 % de l'écart en 100 ms
+        last = now;
+        let moving = false;
+        for (const [el, s] of state) {
+          s.v += (s.to - s.v) * k;
+          if (Math.abs(s.to - s.v) < 0.001) s.v = s.to; else moving = true;
+          el.style.scale = s.v === 1 ? '' : s.v.toFixed(4);
+        }
+        if (moving) requestAnimationFrame(tick); else { running = false; last = 0; }
+      };
+      const set = (els: HTMLElement[], to: number) => {
+        for (const el of els) { const s = state.get(el) ?? { v: 1, to: 1 }; s.to = to; state.set(el, s); }
+        if (!running) { running = true; requestAnimationFrame(tick); }
+      };
+      for (const [trigger, target, scale, left] of groups) {
+        document.querySelectorAll<HTMLElement>(trigger).forEach((t) => {
+          const els = target ? [...t.querySelectorAll<HTMLElement>(target)] : [t];
+          if (left) els.forEach((e) => (e.style.transformOrigin = 'left center'));
+          t.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && set(els, scale));
+          t.addEventListener('pointerleave', () => set(els, 1));
+        });
+      }
+    </script>
   </body>
 </html>
