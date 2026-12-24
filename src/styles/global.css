@@ -1,21 +1,21 @@
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/fira-code';
 
 :root {
-  --bg: #F7F6F2;
-  --surface: #EFEDE6;
-  --line: #D6D2C7;
-  --text: #1F2429;
-  --muted: #5B636B;
-  --accent: #B84A20;
-  --accent-hover: #9A3D1A;
-  --hex-grid-opacity: 0.35;
+  --bg: #F4F2EC;
+  --surface: #E9E5DC;
+  --line: #A9A294;
+  --text: #15191D;
+  --muted: #3F464D;
+  --accent: #9E3A14;
+  --accent-hover: #7F2E0F;
+  --hex-grid-opacity: 0.55;
   /* Hexagones des soft skills : toujours foncés, orange vif */
   --cell-fill: rgb(20 23 26 / 0.9);
   --cell-accent: #D1602D;
 
   --sans: 'Inter Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --mono: 'Fira Code Variable', ui-monospace, monospace;
   --bevel: 8px;
   color-scheme: light;
 }
