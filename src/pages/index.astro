@@ -31,5 +31,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <Passions />
     </main>
     <Footer />
+    <script>
+      // Défilement fluide en JS : le CSS `scroll-behavior: smooth` est ignoré quand les animations Windows sont coupées.
+      const DURATION = 600;
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) =>
+        link.addEventListener('click', (e) => {
+          const target = document.querySelector(link.hash);
+          if (!target) return;
+          e.preventDefault();
+          const from = scrollY;
+          const to = target.getBoundingClientRect().top + scrollY;
+          const start = performance.now();
+          const step = (now: number) => {
+            const t = Math.min((now - start) / DURATION, 1);
+            scrollTo(0, from + (to - from) * ease(t));
+            if (t < 1) requestAnimationFrame(step);
+            else history.replaceState(null, '', link.hash);
+          };
+          requestAnimationFrame(step);
+        }),
+      );
+    </script>
   </body>
 </html>
