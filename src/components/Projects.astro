@@ -58,15 +58,23 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
   const cards = [...document.querySelectorAll<HTMLButtonElement>('.card')];
   const panels = document.querySelectorAll<HTMLElement>('.detail article');
 
+  const show = (idx: number) => panels.forEach((p, i) => (p.hidden = i !== idx));
+  const selected = () => cards.findIndex((c) => c.classList.contains('selected'));
+
   const select = (idx: number) => {
     cards.forEach((c, i) => {
       c.classList.toggle('selected', i === idx);
       c.setAttribute('aria-pressed', String(i === idx));
     });
-    panels.forEach((p, i) => (p.hidden = i !== idx));
+    show(idx);
   };
 
-  cards.forEach((c, i) => c.addEventListener('click', () => select(i)));
+  // Survol : aperçu du projet ; en quittant la grille, retour au projet cliqué
+  cards.forEach((c, i) => {
+    c.addEventListener('click', () => select(i));
+    c.addEventListener('mouseenter', () => show(i));
+  });
+  document.querySelector('.grid')!.addEventListener('mouseleave', () => show(selected()));
 
   filterButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
