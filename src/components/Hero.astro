@@ -66,11 +66,6 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     const centers: [number, number][] = [];
     for (let row = 0, y = R; y < height + R; row++, y += DY)
       for (let x = row % 2 ? 0 : W / 2; x < width + W; x += W) centers.push([x, y]);
-    let focus: [number, number] | null = null;
-    if (mouse) {
-      let best = Infinity;
-      for (const c of centers) { const d = (c[0] - mouse.x) ** 2 + (c[1] - mouse.y) ** 2; if (d < best) { best = d; focus = c; } }
-    }
     const hex = (x: number, y: number, s = 1) => {
       for (let k = 0; k < 6; k++) {
         const a = Math.PI / 3 * k - Math.PI / 2;
@@ -83,21 +78,21 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     ctx.beginPath();
     for (const [x, y] of centers) hex(x, y);
     ctx.stroke();
-    // Hexagone visé agrandi, ses 6 voisins entraînés un peu ; remplis du fond pour masquer les lignes recouvertes
-    if (focus) {
+    // Grossissement continu selon la distance à la souris : le plus proche monte le plus, ses voisins un peu.
+    // Les hexagones soulevés sont dessinés du plus petit au plus grand, remplis du fond pour masquer les lignes dessous.
+    if (mouse) {
       const bgc = getComputedStyle(hero).getPropertyValue('--bg');
-      const raise = (x: number, y: number, s: number, lw: number, glow: boolean) => {
+      const lifted = centers
+        .map(([x, y]) => [x, y, Math.exp(-((x - mouse!.x) ** 2 + (y - mouse!.y) ** 2) / (40 * 40))] as const)
+        .filter((c) => c[2] > 0.02)
+        .sort((p, q) => p[2] - q[2]);
+      for (const [x, y, t] of lifted) {
         ctx.beginPath();
-        hex(x, y, s);
+        hex(x, y, 1 + 0.22 * t);
         ctx.fillStyle = bgc; ctx.fill();
-        if (glow) { ctx.fillStyle = 'rgb(153 153 153 / 0.18)'; ctx.fill(); }
-        ctx.strokeStyle = '#999'; ctx.lineWidth = lw; ctx.stroke();
-      };
-      for (const [x, y] of centers) {
-        const d = (x - focus[0]) ** 2 + (y - focus[1]) ** 2;
-        if (d > 0 && d < (W * 1.2) ** 2) raise(x, y, 1.05, 0.9, false);
+        ctx.fillStyle = `rgb(153 153 153 / ${(0.18 * t).toFixed(3)})`; ctx.fill();
+        ctx.strokeStyle = '#999'; ctx.lineWidth = 0.6 + t; ctx.stroke();
       }
-      raise(focus[0], focus[1], 1.22, 1.6, true);
     }
   };
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
