@@ -37,6 +37,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* `hidden` l'emporte toujours, même sur les éléments stylés en flex/grid */
+[hidden] { display: none !important; }
 
 
 body {

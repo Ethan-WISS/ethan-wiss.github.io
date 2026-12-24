@@ -68,6 +68,7 @@ export type Project = {
   description: string;
   tags: string[];
   repo?: string;
+  contextLink?: string; // rend `context` cliquable
   logo?: string; // fichier dans public/logos (PNG en couleur, SVG en icône couleur d'accent) ; sinon les initiales
 };
 
@@ -77,7 +78,8 @@ export const projects: Project[] = [
   {
     title: 'LMAgent',
     category: 'perso',
-    context: 'Projet en binôme',
+    context: 'Avec Jean-Baptiste Gossot',
+    contextLink: 'https://github.com/gossotjeanbaptiste',
     year: 2026,
     description:
       "Application Windows qui automatise une recherche d'emploi avec une IA locale : recherche d'entreprises par API publiques, rédaction des candidatures et relances en brouillon, suivi des réponses, interface web. Installeur et mises à jour automatiques.",
@@ -150,7 +152,7 @@ export const projects: Project[] = [
     logo: 'my-hunter.png',
   },
   {
-    title: 'Réimplémentation de la LibC',
+    title: 'Réimplé\u00ADmentation de la LibC', // \u00AD : césure possible si la carte est étroite
     category: 'uni',
     context: 'Epitech',
     year: 2024,

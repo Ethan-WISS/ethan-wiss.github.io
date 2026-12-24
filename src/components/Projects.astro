@@ -18,12 +18,15 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
       {filters.map((f, i) => (
         <button class:list={['hex', { active: i === 0 }]} type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
       ))}
+      <button class="hex active tag-filter" type="button" hidden aria-label="Retirer le filtre">
+        <span class="tag-filter-label"></span><span aria-hidden="true">✕</span>
+      </button>
     </div>
     <div class="layout">
       <ul class="grid">
         {sorted.map((p, i) => (
-          <li data-cat={p.category}>
-            <button class:list={['card', { selected: i === 0 }]} type="button" data-idx={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`projet-${i}`}>
+          <li data-cat={p.category} data-tags={p.tags.join('|')}>
+            <button class:list={['card', { selected: i === 0 }]} type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`projet-${i}`}>
               <Badge title={p.title} logo={p.logo} />
               <span class="card-text">
                 <span class="card-title">{p.title}</span>
@@ -35,13 +38,13 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
       </ul>
       <div class="detail" aria-live="polite">
         {sorted.map((p, i) => (
-          <article id={`projet-${i}`} hidden={i !== 0}>
+          <article id={`projet-${i}`} class:list={{ shown: i === 0 }} aria-hidden={i === 0 ? 'false' : 'true'}>
             <p class="mono meta"><span class="cat">{catLabel(p.category)}</span>{p.year && <span>{p.year}</span>}</p>
             <div class="title">
               <Badge title={p.title} logo={p.logo} />
               <h3>{p.title}</h3>
             </div>
-            <p class="context">{p.context}</p>
+            <p class="context">{p.contextLink ? <a href={p.contextLink} target="_blank" rel="noopener">{p.context}</a> : p.context}</p>
             <p class="desc">{p.description}</p>
             <div class="tags">{p.tags.map((t) => <span class="hex tag">{iconStyle(t) && <span class="ticon" aria-hidden="true" style={iconStyle(t)}></span>}{t}</span>)}</div>
             {p.repo && <a class="mono repo" href={p.repo} target="_blank" rel="noopener">Voir le dépôt →</a>}
@@ -54,68 +57,119 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
 </section>
 
 <script>
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const filterButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const tagButton = document.querySelector<HTMLButtonElement>('.tag-filter')!;
   const cards = [...document.querySelectorAll<HTMLButtonElement>('.card')];
-  const panels = document.querySelectorAll<HTMLElement>('.detail article');
+  const items = cards.map((c) => c.parentElement as HTMLLIElement);
+  const panels = [...document.querySelectorAll<HTMLElement>('.detail article')];
+  const narrow = matchMedia('(max-width: 900px)');
 
   const select = (idx: number) => {
+    if (idx < 0) return;
     cards.forEach((c, i) => {
       c.classList.toggle('selected', i === idx);
       c.setAttribute('aria-pressed', String(i === idx));
     });
-    panels.forEach((p, i) => (p.hidden = i !== idx));
+    // Les fiches sont empilées (même case de grille) : le panneau garde la hauteur de la plus longue
+    panels.forEach((p, i) => {
+      p.classList.toggle('shown', i === idx);
+      p.setAttribute('aria-hidden', String(i !== idx));
+    });
   };
 
-  // Survol = sélection : le panneau reste ouvert quand la souris va vers lui (lien du dépôt)
+  const visible = () => cards.filter((_, i) => !items[i].hidden);
+
+  const applyFilter = (keep: (li: HTMLLIElement) => boolean) => {
+    items.forEach((li) => (li.hidden = !keep(li)));
+    const current = cards.findIndex((c) => c.classList.contains('selected'));
+    if (items[current].hidden) select(cards.indexOf(visible()[0]));
+  };
+
+  const setActive = (btn: HTMLButtonElement | null) =>
+    filterButtons.forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+
   cards.forEach((c, i) => {
-    c.addEventListener('click', () => select(i));
     c.addEventListener('mouseenter', () => select(i));
+    c.addEventListener('click', () => {
+      select(i);
+      // Sur petit écran le panneau est sous la grille : l'amener à l'écran
+      if (narrow.matches) panels[i].scrollIntoView({ block: 'nearest' });
+    });
+    // Flèches du clavier : se déplacer entre les projets visibles
+    c.addEventListener('keydown', (e) => {
+      const cols = getComputedStyle(c.closest('.grid')!).gridTemplateColumns.split(' ').length;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const list = visible();
+      const next = list[list.indexOf(c) + step];
+      if (next) {
+        next.focus();
+        select(cards.indexOf(next));
+      }
+    });
   });
 
   filterButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
       const f = btn.dataset.filter;
-      filterButtons.forEach((b) => {
-        b.classList.toggle('active', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      cards.forEach((c) => (c.parentElement!.hidden = f !== 'all' && c.parentElement!.dataset.cat !== f));
-      // Si le projet affiché vient d'être masqué, afficher le premier projet visible
-      const current = cards.findIndex((c) => c.classList.contains('selected'));
-      if (cards[current].parentElement!.hidden) select(cards.findIndex((c) => !c.parentElement!.hidden));
+      setActive(btn);
+      tagButton.hidden = true;
+      applyFilter((li) => f === 'all' || li.dataset.cat === f);
     }),
   );
+
+  // Filtre par technologie, déclenché depuis la section Compétences
+  addEventListener('filter-projects', (e) => {
+    const tag = (e as CustomEvent<string>).detail;
+    setActive(null);
+    tagButton.hidden = false;
+    tagButton.querySelector('.tag-filter-label')!.textContent = tag;
+    applyFilter((li) => li.dataset.tags!.split('|').includes(tag));
+  });
+  tagButton.addEventListener('click', () => filterButtons[0].click());
 </script>
 
 <style>
-  .filters { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
-  .layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: start; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .tag-filter span + span { margin-left: 0.2rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   .grid {
     list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(3, 1fr);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr;
     border-top: 1px solid var(--line); border-left: 1px solid var(--line);
   }
   .grid li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .grid li[hidden] { display: none; }
   .card {
-    display: flex; align-items: center; gap: 0.75rem; width: 100%; height: 100%;
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; height: 100%; min-height: 4.5rem;
     padding: 0.85rem 0.9rem; border: 0; background: var(--bg); color: var(--text);
     font: inherit; text-align: left; cursor: pointer;
   }
   .card:hover { background: var(--surface); }
+  .card:focus-visible { outline-offset: -2px; }
   .card.selected { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
   .card-text { display: flex; flex-direction: column; min-width: 0; }
-  .card-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+  .card-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; hyphens: auto; overflow-wrap: break-word; }
   .card-meta { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
   .card.selected .card-title { color: var(--accent); }
 
-  .detail article { position: relative; isolation: isolate; padding: 1.5rem; border: 1px solid var(--line); background: var(--surface); }
-  .detail article[hidden] { display: none; }
+  /* Toutes les fiches dans la même case : hauteur fixe = la plus longue, pas de saut au survol */
+  .detail { display: grid; }
+  .detail article {
+    grid-area: 1 / 1; visibility: hidden;
+    position: relative; isolation: isolate; padding: 1.5rem; border: 1px solid var(--line); background: var(--surface);
+  }
+  .detail article.shown { visibility: visible; }
   .meta { display: flex; justify-content: space-between; margin: 0; font-size: 0.75rem; color: var(--muted); }
   .cat { color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
   .title { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
   h3 { margin: 0; font-size: 1.25rem; font-weight: 600; }
   .context { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  .context a { text-decoration: underline; text-underline-offset: 3px; }
   .desc { margin: 0.9rem 0 1.2rem; font-size: 0.95rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .tag { --hex-fill: var(--surface); }
@@ -123,7 +177,15 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
   .detail :global(.badge::before) { background: var(--bg); }
 
   @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    .grid { grid-template-columns: repeat(2, 1fr); }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { gap: 0.55rem; padding: 0.7rem 0.6rem; }
+    .card :global(.badge) { --cut: 5px; width: 36px; height: 36px; }
+    .card :global(.badge img) { width: 30px; height: 30px; }
+    .card :global(.badge .icon) { width: 20px; height: 20px; }
+    .card-title { font-size: 0.85rem; }
+    .detail article { padding: 1.1rem; }
   }
 </style>

@@ -29,6 +29,7 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
       <a class="hex" href={links.github} target="_blank" rel="noopener">GitHub</a>
       <a class="hex" href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
       <a class="hex" href={`mailto:${links.email}`}>{links.email}</a>
+      <button class="hex copy" type="button" data-copy={links.email} aria-label="Copier l'adresse e-mail">Copier</button>
     </p>
     <ul class="softskills" aria-label="Savoir-être">
       {rows.map((row) => (
@@ -46,6 +47,17 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
 </header>
 
 <script>
+  // Copier l'adresse : le bouton confirme pendant 2 s
+  document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy!);
+      btn.textContent = 'Copié ✓';
+    } catch {
+      btn.textContent = 'Échec';
+    }
+    setTimeout(() => (btn.textContent = 'Copier'), 2000);
+  });
   document.querySelector('.theme-toggle')?.addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme
@@ -67,7 +79,7 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   .intro { display: flex; flex-direction: column; align-items: flex-start; }
 
   /* Soft skills : hexagones pleins en nid d'abeille */
-  .softskills { --w: 118px; --h: calc(var(--w) * 1.1547); --gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .softskills { --w: min(118px, calc((100vw - 3rem - 16px) / 3)); --h: calc(var(--w) * 1.1547); --gap: 8px; margin: 0; padding: 0; list-style: none; }
   .softskills ul { display: flex; justify-content: center; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
   .softskills .row + .row { margin-top: calc(var(--h) * -0.25 + var(--gap) * 0.866); }
   .cell {
@@ -81,7 +93,7 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   @media (max-width: 960px) {
     .hero-body { flex-direction: column; align-items: stretch; justify-content: center; }
     .side { align-self: center; }
-    .softskills { --w: 92px; --gap: 8px; }
+    .softskills { --w: min(100px, calc((100vw - 3rem - 16px) / 3)); --gap: 8px; }
     .cell { font-size: 0.66rem; }
   }
   .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -91,6 +103,9 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   .side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0; }
   .cta a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .copy { color: var(--muted); font-weight: 500; min-width: 7.5ch; justify-content: center; }
+  .copy:hover { color: var(--accent); }
+  .cta a { overflow-wrap: anywhere; }
   .cta a:hover { --hex-line: var(--accent); color: var(--accent-hover); text-decoration: underline; text-decoration-thickness: 2px; }
   @media (max-width: 640px) { .nav-links a { display: none; } }
 </style>

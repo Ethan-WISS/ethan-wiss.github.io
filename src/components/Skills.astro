@@ -1,8 +1,10 @@
 ---
-import { skills, languages } from '../data/content';
+import { skills, languages, projects } from '../data/content';
 import { iconStyle } from '../data/icons';
 import NextArrow from './NextArrow.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Compétences utilisées dans au moins un projet : cliquables, elles filtrent la section Projets
+const used = new Set(projects.flatMap((p) => p.tags));
 ---
 <section id="competences">
   <div class="container">
@@ -11,7 +13,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       {skills.map((s) => (
         <div class="row">
           <dt class="mono">{s.group}</dt>
-          <dd>{s.items.map((i) => <span class="hex tag">{iconStyle(i) && <span class="ticon" aria-hidden="true" style={iconStyle(i)}></span>}{i}</span>)}</dd>
+          <dd>{s.items.map((i) => {
+            const icon = iconStyle(i) && <span class="ticon" aria-hidden="true" style={iconStyle(i)}></span>;
+            return used.has(i)
+              ? <a class="hex tag linked" href="#projets" data-filter-tag={i} title={`Voir les projets en ${i}`}>{icon}{i}</a>
+              : <span class="hex tag">{icon}{i}</span>;
+          })}</dd>
         </div>
       ))}
       <div class="row">
@@ -25,14 +32,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <NextArrow to="passions" />
 </section>
 
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-filter-tag]').forEach((a) =>
+    a.addEventListener('click', () => dispatchEvent(new CustomEvent('filter-projects', { detail: a.dataset.filterTag }))),
+  );
+</script>
+
 <style>
   .skills { margin: 0; border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
   dt { font-size: 0.8rem; color: var(--accent); padding-top: 0.2rem; }
   dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .tag { color: var(--text); }
+  /* Liée à des projets : soulignement pointillé, contour orange au survol */
+  .tag.linked { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+  .tag.linked:hover { --hex-line: var(--accent); color: var(--accent); }
   .langs { flex-direction: column; gap: 0.35rem; }
   .lang { display: flex; align-items: center; gap: 0.6rem; }
   .lang img { flex: none; outline: 1px solid var(--line); }
-  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 0.5rem; } }
 </style>
