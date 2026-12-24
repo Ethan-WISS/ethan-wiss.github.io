@@ -207,3 +207,9 @@ export const engagements = [
   "Animateur pour l'association Article 1 : ateliers d'information sur les études supérieures auprès de lycéens.",
   "Formation de chargé d'affaires à TAKER, junior entreprise d'Epitech.",
 ];
+
+export const softSkills = [
+  'Polyvalence', 'Adaptabilité', 'Réflexion',
+  "Travail d'équipe", 'Autonomie',
+  'Flexibilité', 'Curiosité', 'Rigueur',
+];

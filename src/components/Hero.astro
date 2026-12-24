@@ -1,7 +1,9 @@
 ---
-import { profile } from '../data/content';
+import { profile, softSkills } from '../data/content';
 import NextArrow from './NextArrow.astro';
 const { links } = profile;
+// Rangées en nid d'abeille : 3 · 2 · 3
+const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5)];
 ---
 <header class="hero">
   <div class="hex-grid" aria-hidden="true"></div>
@@ -16,6 +18,7 @@ const { links } = profile;
     </div>
   </nav>
   <div class="container hero-body">
+    <div class="intro">
     <p class="mono kicker">{profile.role} — {profile.location}</p>
     <h1>{profile.name}</h1>
     <p class="status">{profile.status}</p>
@@ -25,6 +28,12 @@ const { links } = profile;
       <a class="hex" href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
       <a class="hex" href={`mailto:${links.email}`}>{links.email}</a>
     </div>
+    </div>
+    <ul class="softskills" aria-label="Savoir-être">
+      {rows.map((row) => (
+        <li class="row"><ul>{row.map((s) => <li class="cell mono">{s}</li>)}</ul></li>
+      ))}
+    </ul>
   </div>
   <NextArrow to="parcours" />
 </header>
@@ -47,8 +56,24 @@ const { links } = profile;
   .nav-links { display: flex; gap: 1.5rem; align-items: center; font-size: 0.85rem; }
   .nav-links a { color: var(--muted); }
   .nav-links a:hover { color: var(--accent); }
-  .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .hero-body > * { align-self: flex-start; }
+  .hero-body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  .intro { display: flex; flex-direction: column; align-items: flex-start; }
+
+  /* Soft skills : hexagones pleins en nid d'abeille */
+  .softskills { --w: 118px; --h: calc(var(--w) * 1.1547); --gap: 6px; flex: none; margin: 0; padding: 0; list-style: none; }
+  .softskills ul { display: flex; justify-content: center; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+  .softskills .row + .row { margin-top: calc(var(--h) * -0.25 + var(--gap) * 0.866); }
+  .cell {
+    display: grid; place-items: center; width: var(--w); height: var(--h); padding: 0 0.6rem;
+    background: var(--accent); color: var(--bg);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    font-size: 0.75rem; font-weight: 600; text-align: center; line-height: 1.25;
+  }
+  @media (max-width: 960px) {
+    .hero-body { flex-direction: column; align-items: stretch; justify-content: center; }
+    .softskills { --w: 92px; align-self: center; }
+    .cell { font-size: 0.65rem; }
+  }
   .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
   h1 { margin: 0; font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }
   .status { margin: 1rem 0 0; color: var(--muted); }
