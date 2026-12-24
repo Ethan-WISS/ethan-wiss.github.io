@@ -204,7 +204,7 @@ export const passions: { title: string; text: string; icon: string }[] = [
   { title: 'Montage vidéo', icon: 'film', text: 'Montage et étalonnage sous DaVinci Resolve et Filmora, je monte mes parties de jeux avec mes amis dans un style dynamique et humoristique.' },
   { title: 'Modélisation & animation 2D/3D', icon: 'cube', text: 'Modélisation sous Blender, animation 2D sous Adobe Animate.' },
   { title: 'Batterie', icon: 'drum', text: 'Je joue de la batterie, avec une affecte pour le rock/métal (Seether, Linkin Park, System Of A Down...)' },
-  { title: 'Sciences', icon: 'atom', text: 'Une curiosité pour les sciences en général.' },
+  { title: 'Sciences', icon: 'atom', text: 'Une curiosité pour les sciences en général, dans son sens le plus large.' },
 ];
 
 export const engagements = [
