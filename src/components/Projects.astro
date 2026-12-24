@@ -188,4 +188,14 @@ const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
     .card-title { font-size: 0.85rem; }
     .detail article { padding: 1.1rem; }
   }
+  @media (max-height: 720px) and (min-width: 901px) {
+    .filters { margin-bottom: 1rem; }
+    .card { min-height: 0; padding: 0.6rem 0.8rem; }
+    .card :global(.badge) { width: 42px; height: 42px; }
+    .card :global(.badge img) { width: 34px; height: 34px; }
+    .detail article { padding: 1.1rem 1.25rem; }
+    .title { margin-top: 0.5rem; }
+    .desc { margin: 0.6rem 0 0.8rem; font-size: 0.9rem; line-height: 1.55; }
+    .repo { margin-top: 0.8rem; }
+  }
 </style>

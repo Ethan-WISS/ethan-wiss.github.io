@@ -68,6 +68,7 @@ section {
 }
 section > .container { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
+@media (max-height: 720px) { .section-head { margin-bottom: 1rem; } }
 .next-arrow { align-self: center; margin-top: 1rem; font-size: 1rem; padding: 0.3rem 1.2rem; color: var(--muted); }
 
 .section-head {
