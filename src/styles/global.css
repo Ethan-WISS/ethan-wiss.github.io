@@ -2,9 +2,9 @@
 @import '@fontsource-variable/fira-code';
 
 :root {
-  --bg: #F4F2EC;
-  --surface: #E9E5DC;
-  --line: #A9A294;
+  --bg: #E8E0D0;
+  --surface: #DCD2BF;
+  --line: #9C917C;
   --text: #15191D;
   --muted: #3F464D;
   --accent: #7A2B0C;
