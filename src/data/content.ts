@@ -200,11 +200,11 @@ export const languages = [
 ];
 
 // icon : fichier dans public/passions (Font Awesome Free, CC BY 4.0)
-export const passions: { title: string; text: string; icon: string }[] = [
+export const passions: { title: string; text: string; icon: string; tools?: string[] }[] = [
   { title: 'Sport automobile & SimRacing', icon: 'flag-checkered', text: 'Suivre les courses, et piloter en simulation : réglages, trajectoires et régularité. Tout pour gagner le moindre centième de seconde.' },
-  { title: 'Photographie', icon: 'camera', text: "C'est pour trier mes centaines de photos d'oiseaux  que j'ai développé Culler." },
-  { title: 'Montage vidéo', icon: 'film', text: 'Montage et étalonnage sous DaVinci Resolve et Filmora, je monte mes parties de jeux avec mes amis dans un style dynamique et humoristique.' },
-  { title: 'Modélisation & animation 2D/3D', icon: 'cube', text: 'Modélisation sous Blender, animation 2D sous Adobe Animate.' },
+  { title: 'Photographie', icon: 'camera', tools: ['Lightroom', 'Photoshop', 'Culler'], text: "C'est pour trier mes centaines de photos d'oiseaux  que j'ai développé Culler." },
+  { title: 'Montage vidéo', icon: 'film', tools: ['DaVinci Resolve', 'Filmora'], text: 'Montage et étalonnage sous DaVinci Resolve et Filmora, je monte mes parties de jeux avec mes amis dans un style dynamique et humoristique.' },
+  { title: 'Modélisation & animation 2D/3D', icon: 'cube', tools: ['Blender', 'Adobe Animate'], text: 'Modélisation sous Blender, animation 2D sous Adobe Animate.' },
   { title: 'Batterie', icon: 'drum', text: 'Je joue de la batterie, avec une affecte pour le rock/métal (Seether, Linkin Park, System Of A Down...)' },
   { title: 'Sciences', icon: 'atom', text: 'Une curiosité pour les sciences en général, dans son sens le plus large.' },
 ];
