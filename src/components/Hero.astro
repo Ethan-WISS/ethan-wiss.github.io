@@ -46,16 +46,25 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
 </header>
 
 <script>
-  // Effet loupe : les hexagones (fond et soft skills) grossissent autour de la souris.
+  // Effet loupe « fisheye » : la grille se déforme autour de la souris. Chaque sommet est éloigné du
+  // pointeur par une fonction croissante, donc les hexagones grossissent sans jamais se chevaucher.
   // Suivi direct du pointeur, sans transition : rien ne dépend des animations du système.
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const canvas = hero.querySelector<HTMLCanvasElement>('canvas.hex-grid')!;
   const ctx = canvas.getContext('2d')!;
   const cells = [...hero.querySelectorAll<HTMLElement>('.cell')];
   const R = 32.33, W = 56, DY = 48.5; // même pavage que l'ancien motif CSS
-  const boost = (d: number, reach: number, amount: number) => 1 + amount * Math.exp(-((d / reach) ** 2));
+  const REACH = 160, AMOUNT = 0.55; // AMOUNT < 2,2 : la déformation reste monotone (pas de chevauchement)
   let mouse: { x: number; y: number } | null = null;
   let queued = false;
+
+  // Point (x, y) déplacé par la loupe ; renvoie aussi le grossissement local
+  const warp = (x: number, y: number, amount = AMOUNT, reach = REACH) => {
+    if (!mouse) return { x, y, k: 1 };
+    const dx = x - mouse.x, dy = y - mouse.y;
+    const k = 1 + amount * Math.exp(-(dx * dx + dy * dy) / (reach * reach));
+    return { x: mouse.x + dx * k, y: mouse.y + dy * k, k };
+  };
 
   const draw = () => {
     queued = false;
@@ -69,22 +78,24 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     ctx.beginPath();
     for (let row = 0, y = R; y < height + R; row++, y += DY) {
       for (let x = row % 2 ? 0 : W / 2; x < width + W; x += W) {
-        const s = mouse ? boost(Math.hypot(x - mouse.x, y - mouse.y), 140, 0.45) : 1;
         for (let k = 0; k < 6; k++) {
           const a = Math.PI / 3 * k - Math.PI / 2;
-          const px = x + Math.cos(a) * R * s, py = y + Math.sin(a) * R * s;
-          k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          const p = warp(x + Math.cos(a) * R, y + Math.sin(a) * R);
+          k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
         }
         ctx.closePath();
       }
     }
     ctx.stroke();
+    // Soft skills : même loupe, plus douce, appliquée au centre de chaque hexagone
+    const h = hero.getBoundingClientRect();
     for (const c of cells) {
-      if (!mouse) { c.style.transform = ''; c.style.zIndex = ''; continue; }
-      const r = c.getBoundingClientRect(), h = hero.getBoundingClientRect();
-      const s = boost(Math.hypot(r.left + r.width / 2 - h.left - mouse.x, r.top + r.height / 2 - h.top - mouse.y), 110, 0.18);
-      c.style.transform = `scale(${s.toFixed(3)})`;
-      c.style.zIndex = s > 1.05 ? '1' : '';
+      c.style.transform = '';
+      if (!mouse) continue;
+      const r = c.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - h.left, cy = r.top + r.height / 2 - h.top;
+      const p = warp(cx, cy, 0.1, 170);
+      c.style.transform = `translate(${(p.x - cx).toFixed(1)}px, ${(p.y - cy).toFixed(1)}px) scale(${p.k.toFixed(3)})`;
     }
   };
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };

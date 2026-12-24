@@ -195,7 +195,7 @@ export const skills: { group: string; items: string[] }[] = [
 
 // flag : fichier dans public/flags (flag-icons, MIT)
 export const languages = [
-  { name: 'Anglais', flag: 'gb', level: '850/990 au TEPITECH (équivalent TOEIC, niveau B2)' },
+  { name: 'Anglais', flag: 'gb', level: '850/990 au TEPITECH (équivalent TOEIC, niveau C1)' },
   { name: 'Italien', flag: 'it', level: 'B1' },
 ];
 
