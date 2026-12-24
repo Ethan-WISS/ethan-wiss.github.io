@@ -20,12 +20,18 @@ const items = [
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
   const sections = links.map((a) => document.getElementById(a.dataset.id!)!);
   let queued = false;
+  // Le rail atteint une pastille au moment où le haut de sa section touche le haut de l'écran
   const update = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - innerHeight;
-    nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    const stops = sections.map((s) => Math.min(s.getBoundingClientRect().top + scrollY, max)); // la dernière section ne remonte pas toujours jusqu'en haut
+    const dots = links.map((a) => a.offsetTop + a.offsetHeight / 2);
     let current = 0;
-    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) current = i; });
+    stops.forEach((top, i) => { if (scrollY >= top - 2) current = i; });
+    const next = Math.min(current + 1, stops.length - 1);
+    const span = stops[next] - stops[current];
+    const frac = span > 0 ? Math.min(1, Math.max(0, (scrollY - stops[current]) / span)) : 0;
+    nav.style.setProperty('--fill', `${dots[current] + (dots[next] - dots[current]) * frac - dots[0]}px`);
     links.forEach((a, i) => {
       i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
       a.classList.toggle('past', i < current);
@@ -42,8 +48,8 @@ const items = [
     display: none; flex-direction: column; gap: 1.75rem; font-size: 0.72rem;
   }
   @media (min-width: 1200px) and (hover: hover) { .sidenav { display: flex; } }
-  .rail { position: absolute; left: 6px; top: 7px; bottom: 7px; width: 2px; background: var(--line); }
-  .fill { position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); background: var(--accent); }
+  .rail { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .fill { position: absolute; inset: 0 0 auto; height: var(--fill, 0); background: var(--accent); }
   a { position: relative; display: flex; align-items: center; gap: 0.7rem; color: var(--muted); text-decoration: none; }
   .dot {
     position: relative; flex: none; width: 14px; height: 16px; background: var(--line);
