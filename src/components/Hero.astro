@@ -108,7 +108,8 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   addEventListener('resize', redraw);
   draw();
 
-  // Changement de thème : vague d'hexagones qui se retournent depuis le bouton ; le verso a la couleur du nouveau thème
+  // Changement de thème : une seule vague partie du bouton ; ce sont les hexagones du fond qui se retournent,
+  // derrière le contenu (canvas en z-index -1, aligné sur la grille de l'en-tête), verso = fond du nouveau thème
   let busy = false;
   const toggle = document.querySelector<HTMLElement>('.theme-toggle');
   toggle?.addEventListener('click', () => {
@@ -116,48 +117,49 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     const next = dark ? 'light' : 'dark', prev = root.dataset.theme;
-    const colors = () => { const cs = getComputedStyle(root); return [cs.getPropertyValue('--bg').trim(), cs.getPropertyValue('--line').trim()]; };
-    const [oldBg] = colors();
+    const bg = () => getComputedStyle(root).getPropertyValue('--bg').trim();
+    const oldBg = bg();
     root.dataset.theme = next;
-    const [newBg, newLine] = colors();
+    const newBg = bg();
     if (prev) root.dataset.theme = prev; else delete root.dataset.theme;
 
     const fx = document.createElement('canvas');
-    fx.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:1000;pointer-events:none';
+    fx.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none';
     document.body.append(fx);
     const c = fx.getContext('2d')!, dpr = devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
     fx.width = vw * dpr; fx.height = vh * dpr; c.scale(dpr, dpr);
-    const b = toggle.getBoundingClientRect(), ox = b.left + b.width / 2, oy = b.top + b.height / 2;
-    const HR = 44, HW = HR * Math.sqrt(3), HDY = HR * 1.5, FLIP = 260, WAVE = 520;
+    const tb = toggle.getBoundingClientRect(), ox = tb.left + tb.width / 2, oy = tb.top + tb.height / 2;
+    const hr = hero.getBoundingClientRect();
+    const FLIP = 280, WAVE = 600;
     const cells: [number, number, number][] = [];
-    let far = 0;
-    for (let row = 0, y = 0; y < vh + HR; row++, y += HDY)
-      for (let x = row % 2 ? HW / 2 : 0; x < vw + HW; x += HW) { const d = Math.hypot(x - ox, y - oy); far = Math.max(far, d); cells.push([x, y, d]); }
-    const half = WAVE + FLIP; // fin de la première vague : la page est couverte
+    let far = 1;
+    for (let row = Math.floor((-hr.top - R) / DY) - 1; hr.top + R + row * DY < vh + R; row++) {
+      const y = hr.top + R + row * DY;
+      for (let x = hr.left + (row % 2 ? 0 : W / 2) - W; x < vw + W; x += W) { const d = Math.hypot(x - ox, y - oy); far = Math.max(far, d); cells.push([x, y, d]); }
+    }
+    const R2 = R + 0.5; // léger débord pour ne pas laisser de fil entre deux cellules
     const shape = (x: number, y: number, sx: number, fill: string) => {
       c.beginPath();
-      for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k - Math.PI / 2; const px = x + Math.cos(a) * HR * sx, py = y + Math.sin(a) * HR; k ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = newLine; c.lineWidth = 1; c.stroke();
+      for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k - Math.PI / 2; const px = x + Math.cos(a) * R2 * sx, py = y + Math.sin(a) * R2; k ? c.lineTo(px, py) : c.moveTo(px, py); }
+      c.closePath(); c.fillStyle = fill; c.fill();
     };
+    const gap = `color-mix(in srgb, ${oldBg}, ${newBg})`; // ce qu'on aperçoit derrière une cellule en train de tourner
     busy = true;
     let switched = false;
-    const t0 = performance.now();
+    const t0 = performance.now(), total = WAVE + FLIP;
     const frame = (now: number) => {
       const el = now - t0;
-      if (!switched && el >= half) { switched = true; root.dataset.theme = next; localStorage.setItem('theme', next); }
-      c.clearRect(0, 0, vw, vh);
+      if (el >= total) { root.dataset.theme = next; localStorage.setItem('theme', next); fx.remove(); busy = false; return; }
+      // le texte change de couleur à mi-parcours, quand la moitié du fond est retournée
+      if (!switched && el >= total / 2) { switched = true; root.dataset.theme = next; }
+      c.fillStyle = gap; c.fillRect(0, 0, vw, vh);
       for (const [x, y, d] of cells) {
-        const delay = (d / far) * WAVE;
-        if (!switched) { // recto (ancien thème) qui se replie, puis verso (nouveau thème) qui se déplie
-          const t = (el - delay) / FLIP;
-          if (t <= 0) continue;
-          if (t < 0.5) shape(x, y, 1 - 2 * t, oldBg); else shape(x, y, Math.min(1, 2 * t - 1), newBg);
-        } else { // la page a changé dessous : les hexagones se replient pour la découvrir
-          const t = (el - half - delay) / FLIP;
-          if (t < 1) shape(x, y, Math.min(1, 1 - t), newBg);
-        }
+        const t = (el - (d / far) * WAVE) / FLIP;
+        if (t <= 0) shape(x, y, 1, oldBg);
+        else if (t < 0.5) shape(x, y, 1 - 2 * t, oldBg);
+        else shape(x, y, Math.min(1, 2 * t - 1), newBg);
       }
-      if (el < 2 * half) requestAnimationFrame(frame); else { fx.remove(); busy = false; }
+      requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   });
