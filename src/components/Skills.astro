@@ -1,5 +1,6 @@
 ---
 import { skills, languages } from '../data/content';
+import { iconStyle } from '../data/icons';
 ---
 <section id="competences">
   <div class="container">
@@ -8,7 +9,7 @@ import { skills, languages } from '../data/content';
       {skills.map((s) => (
         <div class="row">
           <dt class="mono">{s.group}</dt>
-          <dd>{s.items.map((i) => <span class="hex tag">{i}</span>)}</dd>
+          <dd>{s.items.map((i) => <span class="hex tag">{iconStyle(i) && <span class="ticon" aria-hidden="true" style={iconStyle(i)}></span>}{i}</span>)}</dd>
         </div>
       ))}
       <div class="row">

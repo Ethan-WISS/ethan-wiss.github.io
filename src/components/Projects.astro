@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/content';
+import { iconStyle } from '../data/icons';
 const filters = [
   { id: 'all', label: 'Tous' },
   { id: 'perso', label: 'Perso' },
@@ -34,7 +35,7 @@ const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
           </div>
           <p class="context">{p.context}</p>
           <p class="desc">{p.description}</p>
-          <div class="tags">{p.tags.map((t) => <span class="hex tag">{t}</span>)}</div>
+          <div class="tags">{p.tags.map((t) => <span class="hex tag">{iconStyle(t) && <span class="ticon" aria-hidden="true" style={iconStyle(t)}></span>}{t}</span>)}</div>
           {p.repo && <a class="mono repo" href={p.repo} target="_blank" rel="noopener">Voir le dépôt →</a>}
         </li>
       ))}
@@ -70,19 +71,6 @@ const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   .meta { display: flex; justify-content: space-between; margin: 0; font-size: 0.75rem; color: var(--muted); }
   .cat { color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
   .title { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
-  .badge {
-    --cut: 7px;
-    --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-    position: relative; isolation: isolate; flex: none;
-    display: grid; place-items: center;
-    width: 48px; height: 48px;
-    background: var(--line); clip-path: var(--shape);
-    font-size: 0.8rem; font-weight: 600; color: var(--accent);
-  }
-  .badge::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--surface); clip-path: var(--shape); }
-  .badge img { width: 40px; height: 40px; object-fit: contain; }
-  /* Icônes SVG : servent de masque, prennent la couleur d'accent */
-  .badge .icon { width: 26px; height: 26px; background: var(--accent); mask: var(--logo) center / contain no-repeat; }
   h3 { margin: 0; font-size: 1.15rem; font-weight: 600; }
   .context { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
   .desc { margin: 0.9rem 0 1.2rem; font-size: 0.95rem; flex: 1; }

@@ -95,6 +95,9 @@ a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent);
 .hex.active { --hex-line: var(--accent); --hex-fill: var(--accent); color: var(--bg); }
 .hex.active:hover { color: var(--bg); }
 
+/* Logo dans un tag : le SVG sert de masque, prend la couleur du texte du tag */
+.ticon { flex: none; width: 1em; height: 1em; margin-left: -0.1em; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+.tag .ticon { margin-right: -0.15rem; }
 .tag { --bevel: 6px; font-size: 0.72rem; padding: 0.2rem calc(var(--bevel) + 0.45rem); color: var(--muted); }
 
 /* ---------- Grille hexagonale de fond ---------- */
@@ -107,3 +110,18 @@ a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent);
   mask-image: linear-gradient(to bottom, #000 30%, transparent);
   pointer-events: none;
 }
+
+/* ---------- Cadre biseauté pour logos et icônes ---------- */
+.badge {
+  --cut: 7px;
+  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  position: relative; isolation: isolate; flex: none;
+  display: grid; place-items: center;
+  width: 48px; height: 48px;
+  background: var(--line); clip-path: var(--shape);
+  font-size: 0.8rem; font-weight: 600; color: var(--accent);
+}
+.badge::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--surface); clip-path: var(--shape); }
+.badge img { width: 40px; height: 40px; object-fit: contain; }
+/* Icônes SVG : servent de masque, prennent la couleur d'accent */
+.badge .icon { width: 26px; height: 26px; background: var(--accent); mask: var(--logo) center / contain no-repeat; }

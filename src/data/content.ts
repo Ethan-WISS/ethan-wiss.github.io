@@ -192,3 +192,18 @@ export const skills: { group: string; items: string[] }[] = [
 ];
 
 export const languages = ['Anglais : 850/990 au TEPITECH (équivalent TOEIC)', 'Italien : niveau scolaire'];
+
+// icon : fichier dans public/passions (Font Awesome Free, CC BY 4.0)
+export const passions: { title: string; text: string; icon: string }[] = [
+  { title: 'Sport automobile & SimRacing', icon: 'flag-checkered', text: 'Suivre les courses, et piloter en simulation : réglages, trajectoires et régularité.' },
+  { title: 'Photographie', icon: 'camera', text: "C'est pour trier mes propres photos que j'ai développé Culler." },
+  { title: 'Montage vidéo', icon: 'film', text: 'Montage et étalonnage sous DaVinci Resolve et Filmora.' },
+  { title: 'Modélisation & animation 2D/3D', icon: 'cube', text: 'Modélisation sous Blender, animation 2D sous Adobe Animate.' },
+  { title: 'Batterie', icon: 'drum', text: 'Je joue de la batterie.' },
+  { title: 'Sciences', icon: 'atom', text: 'Une curiosité pour les sciences en général.' },
+];
+
+export const engagements = [
+  "Animateur pour l'association Article 1 : ateliers d'information sur les études supérieures auprès de lycéens.",
+  "Formation de chargé d'affaires à TAKER, junior entreprise d'Epitech.",
+];
