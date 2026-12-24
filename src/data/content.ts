@@ -191,7 +191,11 @@ export const skills: { group: string; items: string[] }[] = [
   },
 ];
 
-export const languages = ['Anglais : 850/990 au TEPITECH (équivalent TOEIC)', 'Italien : niveau scolaire'];
+// flag : fichier dans public/flags (flag-icons, MIT)
+export const languages = [
+  { name: 'Anglais', flag: 'gb', level: '850/990 au TEPITECH (équivalent TOEIC)' },
+  { name: 'Italien', flag: 'it', level: 'niveau scolaire' },
+];
 
 // icon : fichier dans public/passions (Font Awesome Free, CC BY 4.0)
 export const passions: { title: string; text: string; icon: string }[] = [
