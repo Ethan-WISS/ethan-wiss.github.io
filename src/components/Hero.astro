@@ -71,10 +71,10 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
       let best = Infinity;
       for (const c of centers) { const d = (c[0] - mouse.x) ** 2 + (c[1] - mouse.y) ** 2; if (d < best) { best = d; focus = c; } }
     }
-    const hex = (x: number, y: number) => {
+    const hex = (x: number, y: number, s = 1) => {
       for (let k = 0; k < 6; k++) {
         const a = Math.PI / 3 * k - Math.PI / 2;
-        k ? ctx.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R) : ctx.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R);
+        k ? ctx.lineTo(x + Math.cos(a) * R * s, y + Math.sin(a) * R * s) : ctx.moveTo(x + Math.cos(a) * R * s, y + Math.sin(a) * R * s);
       }
       ctx.closePath();
     };
@@ -83,10 +83,12 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     ctx.beginPath();
     for (const [x, y] of centers) hex(x, y);
     ctx.stroke();
-    // Hexagone visé : même taille et même place, juste éclairé (aucun chevauchement)
+    // Hexagone visé : un peu agrandi, rempli de la couleur du fond pour masquer les lignes qu'il recouvre
     if (focus) {
       ctx.beginPath();
-      hex(focus[0], focus[1]);
+      hex(focus[0], focus[1], 1.14);
+      ctx.fillStyle = getComputedStyle(hero).getPropertyValue('--bg');
+      ctx.fill();
       ctx.fillStyle = 'rgb(153 153 153 / 0.18)';
       ctx.fill();
       ctx.strokeStyle = '#999';
@@ -191,7 +193,9 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   .cell svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .cell polygon { fill: var(--cell-fill); stroke: var(--cell-accent); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .cell span { position: relative; }
-  .cell:hover polygon { fill: color-mix(in srgb, var(--cell-accent) 22%, var(--cell-fill)); }
+  /* Survol : la cellule passe devant et grandit un peu ; fond opaque pour cacher le contour des voisines dessous */
+  .cell:hover { z-index: 1; transform: scale(1.1); }
+  .cell:hover polygon { fill: color-mix(in srgb, var(--cell-accent) 18%, rgb(20 23 26)); }
   @media (max-width: 960px) {
     .hero-body { flex-direction: column; align-items: stretch; justify-content: center; }
     .side { align-self: center; }
