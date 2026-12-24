@@ -1,5 +1,6 @@
 ---
 import { timeline } from '../data/content';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <section id="parcours">
   <div class="container">
@@ -8,9 +9,14 @@ import { timeline } from '../data/content';
       {timeline.map((t) => (
         <li>
           <span class="node" aria-hidden="true"></span>
-          <p class="mono meta">{t.period} · <span>{t.kind}</span></p>
-          <h3>{t.title}</h3>
-          <p class="place">{t.place}</p>
+          <div class="head">
+            <div>
+              <p class="mono meta">{t.period} · <span>{t.kind}</span></p>
+              <h3>{t.title}</h3>
+              <p class="place">{t.place}</p>
+            </div>
+            {t.logo && <span class="logo" role="img" aria-label={`Logo ${t.place}`} style={`--logo: url('${base}/logos/${t.logo}')`}></span>}
+          </div>
           <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
         </li>
       ))}
@@ -32,6 +38,13 @@ import { timeline } from '../data/content';
     content: ''; position: absolute; inset: 3px;
     background: var(--bg);
     clip-path: inherit;
+  }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; max-width: 44rem; }
+  /* Le PNG sert de masque : le logo prend la couleur du texte, en clair comme en sombre */
+  .logo {
+    flex: none; width: 7rem; height: 2.75rem;
+    background: var(--muted);
+    mask: var(--logo) right center / contain no-repeat;
   }
   .meta { margin: 0; font-size: 0.78rem; color: var(--muted); }
   .meta span { color: var(--accent); }

@@ -5,6 +5,8 @@ const filters = [
   { id: 'perso', label: 'Perso' },
   { id: 'uni', label: 'Universitaire' },
 ];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const initials = (t: string) => t.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 ---
 <section id="projets">
@@ -22,7 +24,14 @@ const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
             <span class="cat">{p.category === 'uni' ? 'Universitaire' : 'Perso'}</span>
             {p.year && <span>{p.year}</span>}
           </p>
-          <h3>{p.title}</h3>
+          <div class="title">
+            <span class="badge" aria-hidden="true">
+              {!p.logo ? <span class="mono">{initials(p.title)}</span>
+                : p.logo.endsWith('.svg') ? <span class="icon" style={`--logo: url('${base}/logos/${p.logo}')`}></span>
+                : <img src={`${base}/logos/${p.logo}`} alt="" width="40" height="40" loading="lazy" />}
+            </span>
+            <h3>{p.title}</h3>
+          </div>
           <p class="context">{p.context}</p>
           <p class="desc">{p.description}</p>
           <div class="tags">{p.tags.map((t) => <span class="hex tag">{t}</span>)}</div>
@@ -53,14 +62,28 @@ const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   .grid {
     list-style: none; margin: 0; padding: 0;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1px; background: var(--line); border: 1px solid var(--line);
+    border-top: 1px solid var(--line); border-left: 1px solid var(--line);
   }
-  .card { display: flex; flex-direction: column; padding: 1.5rem; background: var(--bg); }
+  .card { display: flex; flex-direction: column; padding: 1.5rem; background: var(--bg); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .card:hover { background: var(--surface); }
   .card[hidden] { display: none; }
   .meta { display: flex; justify-content: space-between; margin: 0; font-size: 0.75rem; color: var(--muted); }
   .cat { color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
-  h3 { margin: 0.6rem 0 0; font-size: 1.15rem; font-weight: 600; }
+  .title { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
+  .badge {
+    --cut: 7px;
+    --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+    position: relative; isolation: isolate; flex: none;
+    display: grid; place-items: center;
+    width: 48px; height: 48px;
+    background: var(--line); clip-path: var(--shape);
+    font-size: 0.8rem; font-weight: 600; color: var(--accent);
+  }
+  .badge::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--surface); clip-path: var(--shape); }
+  .badge img { width: 40px; height: 40px; object-fit: contain; }
+  /* Icônes SVG : servent de masque, prennent la couleur d'accent */
+  .badge .icon { width: 26px; height: 26px; background: var(--accent); mask: var(--logo) center / contain no-repeat; }
+  h3 { margin: 0; font-size: 1.15rem; font-weight: 600; }
   .context { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
   .desc { margin: 0.9rem 0 1.2rem; font-size: 0.95rem; flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }

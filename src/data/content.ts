@@ -20,6 +20,7 @@ export type TimelineItem = {
   title: string;
   place: string;
   points: string[];
+  logo?: string; // fichier dans public/logos, affiché en monochrome
 };
 
 export const timeline: TimelineItem[] = [
@@ -28,6 +29,7 @@ export const timeline: TimelineItem[] = [
     kind: 'Stage',
     title: 'Développeur / IT',
     place: 'HVC Premium',
+    logo: 'hvc.png',
     points: [
       "Conception d'applications SaaS et automatisation par API.",
       "Développement d'outils no-code utilisant l'IA au service des vétérinaires (Bubble, Make).",
@@ -39,6 +41,7 @@ export const timeline: TimelineItem[] = [
     kind: 'Formation',
     title: 'Programme Grande École et Bachelor',
     place: 'Epitech, Nancy',
+    logo: 'epitech.png',
     points: [
       'Préparation du titre RNCP niveau 6 Concepteur développeur d’applications.',
       'Pédagogie par projets, seul et en équipe.',
@@ -49,6 +52,7 @@ export const timeline: TimelineItem[] = [
     kind: 'Diplôme',
     title: 'Baccalauréat général',
     place: 'Collège-Lycée Privé de l’Assomption, Val de Briey',
+    logo: 'assomption.png',
     points: [
       'Spécialités Mathématiques et Numérique et Sciences Informatiques (NSI).',
       'Certification PIX.',
@@ -64,6 +68,7 @@ export type Project = {
   description: string;
   tags: string[];
   repo?: string;
+  logo?: string; // fichier dans public/logos (PNG en couleur, SVG en icône couleur d'accent) ; sinon les initiales
 };
 
 const MARPHYS = 'Marphys Studio, mon collectif de création non officiel avec des amis';
@@ -78,6 +83,7 @@ export const projects: Project[] = [
       "Application Windows qui automatise une recherche d'emploi avec une IA locale : recherche d'entreprises par API publiques, rédaction des candidatures et relances en brouillon, suivi des réponses, interface web. Installeur et mises à jour automatiques.",
     tags: ['Python', 'Flask', 'JavaScript', 'GitHub Actions'],
     repo: 'https://github.com/gossotjeanbaptiste/LMAgent',
+    logo: 'lmagent.png',
   },
   {
     title: 'Culler',
@@ -88,6 +94,7 @@ export const projects: Project[] = [
       'Application Windows de tri rapide de photos JPEG haute résolution, sans aucune perte : comparaison côte à côte ou en superposition, zoom lié au pixel, tri au clavier, RAW déplacé avec son JPEG, annuler / rétablir.',
     tags: ['Rust', 'Tauri', 'JavaScript', 'HTML / CSS'],
     repo: 'https://github.com/Marphys-Studio/Culler',
+    logo: 'culler.png',
   },
   {
     title: 'GDT Blitz',
@@ -98,6 +105,7 @@ export const projects: Project[] = [
       "Jeu de stratégie multijoueur (2 à 6 joueurs) sur une carte de l'Europe : un PC affiche la carte et arbitre, chaque joueur dirige son pays depuis le navigateur de son téléphone.",
     tags: ['JavaScript', 'JSX', 'HTML / CSS', 'Multijoueur'],
     repo: 'https://github.com/Marphys-Studio/GDT_BLITZ',
+    logo: 'gdt-blitz.png',
   },
   {
     title: 'Crossbow Warfare',
@@ -108,6 +116,7 @@ export const projects: Project[] = [
       'Datapack qui transforme les arbalètes en armes réalistes (fusil automatique, fusil à pompe, sniper, grenades, mines, frappe aérienne) pour automatiser un mini-jeu entre amis.',
     tags: ['mcfunction', 'Minecraft'],
     repo: 'https://github.com/BOB-Mireillard/crossbow_datapack',
+    logo: 'crossbow.png',
   },
   {
     title: 'DHL Maze',
@@ -118,6 +127,7 @@ export const projects: Project[] = [
       'Jeu de résolution de labyrinthes générés de façon procédurale. Premier jeu terminé, développé en groupe.',
     tags: ['Python', 'Génération procédurale'],
     repo: 'https://github.com/BOB-Mireillard/DHL-MAZE',
+    logo: 'dhl-maze.png',
   },
   {
     title: 'Robocar',
@@ -127,6 +137,7 @@ export const projects: Project[] = [
     description:
       "Montage des composants d'une voiture autonome sur un châssis de voiture radiocommandée, et développement d'une IA embarquée pour qu'elle roule seule sur la route.",
     tags: ['IA embarquée', 'Électronique', 'Python'],
+    logo: 'robocar.svg',
   },
   {
     title: 'My Hunter',
@@ -136,6 +147,7 @@ export const projects: Project[] = [
     description: 'Jeu vidéo en C : premier projet graphique de la formation.',
     tags: ['C', 'CSFML'],
     repo: 'https://github.com/BOB-Mireillard/MonChasseur',
+    logo: 'my-hunter.png',
   },
   {
     title: 'Réimplémentation de la LibC',
@@ -144,6 +156,7 @@ export const projects: Project[] = [
     year: 2024,
     description: 'Reprogrammation de fonctions système et de fonctions de la bibliothèque standard C.',
     tags: ['C', 'Unix'],
+    logo: 'c.svg',
   },
   {
     title: 'NanoTekSpice',
@@ -152,6 +165,7 @@ export const projects: Project[] = [
     year: 2026,
     description: 'Simulateur de circuits logiques à partir de composants électroniques.',
     tags: ['C++', 'POO'],
+    logo: 'nanotekspice.svg',
   },
   {
     title: 'Fangame Ace Attorney',
@@ -160,6 +174,7 @@ export const projects: Project[] = [
     year: 2022,
     description: "Jeu vidéo narratif de type Visual Novel, fangame de la série Ace Attorney, en cours de développement.",
     tags: ['Python', 'Jeu'],
+    logo: 'ace-attorney.png',
   },
 ];
 
