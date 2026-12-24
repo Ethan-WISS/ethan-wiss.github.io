@@ -26,7 +26,10 @@ const items = [
     nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
     let current = 0;
     sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) current = i; });
-    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    links.forEach((a, i) => {
+      i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      a.classList.toggle('past', i < current);
+    });
   };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update);
@@ -43,9 +46,12 @@ const items = [
   .fill { position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); background: var(--accent); }
   a { position: relative; display: flex; align-items: center; gap: 0.7rem; color: var(--muted); text-decoration: none; }
   .dot {
-    flex: none; width: 14px; height: 16px; background: var(--line);
+    position: relative; flex: none; width: 14px; height: 16px; background: var(--line);
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   }
+  /* Étape passée : hexagone creux orange, comme les nœuds du parcours */
+  a.past .dot { background: var(--accent); }
+  a.past .dot::after { content: ''; position: absolute; inset: 3px; background: var(--bg); clip-path: inherit; }
   .lbl { visibility: hidden; padding: 0.1rem 0.35rem; background: var(--bg); white-space: nowrap; }
   a:hover .lbl { visibility: visible; color: var(--text); }
   a:hover .dot { background: var(--text); }
