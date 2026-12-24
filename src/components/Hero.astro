@@ -31,7 +31,12 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     </div>
     <ul class="softskills" aria-label="Savoir-être">
       {rows.map((row) => (
-        <li class="row"><ul>{row.map((s) => <li class="cell mono">{s}</li>)}</ul></li>
+        <li class="row"><ul>{row.map((s) => (
+          <li class="cell mono">
+            <svg viewBox="0 0 100 115.47" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,28.87 100,86.6 50,115.47 0,86.6 0,28.87" /></svg>
+            <span>{s}</span>
+          </li>
+        ))}</ul></li>
       ))}
     </ul>
   </div>
@@ -60,19 +65,21 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
   .intro { display: flex; flex-direction: column; align-items: flex-start; }
 
   /* Soft skills : hexagones pleins en nid d'abeille */
-  .softskills { --w: 118px; --h: calc(var(--w) * 1.1547); --gap: 6px; flex: none; margin: 0; padding: 0; list-style: none; }
+  .softskills { --w: 118px; --h: calc(var(--w) * 1.1547); --gap: 8px; flex: none; margin: 0; padding: 0; list-style: none; }
   .softskills ul { display: flex; justify-content: center; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
   .softskills .row + .row { margin-top: calc(var(--h) * -0.25 + var(--gap) * 0.866); }
   .cell {
-    display: grid; place-items: center; width: var(--w); height: var(--h); padding: 0 0.6rem;
-    background: var(--accent); color: var(--bg);
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    font-size: 0.75rem; font-weight: 600; text-align: center; line-height: 1.25;
+    position: relative; display: grid; place-items: center; width: var(--w); height: var(--h); padding: 0 0.7rem;
+    color: var(--cell-accent); font-size: 0.78rem; font-weight: 800; text-align: center; line-height: 1.25;
   }
+  /* Contour épais orange, fond foncé translucide qui laisse voir la grille */
+  .cell svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .cell polygon { fill: var(--cell-fill); stroke: var(--cell-accent); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .cell span { position: relative; }
   @media (max-width: 960px) {
     .hero-body { flex-direction: column; align-items: stretch; justify-content: center; }
-    .softskills { --w: 92px; align-self: center; }
-    .cell { font-size: 0.65rem; }
+    .softskills { --w: 92px; --gap: 8px; align-self: center; }
+    .cell { font-size: 0.66rem; }
   }
   .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
   h1 { margin: 0; font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }

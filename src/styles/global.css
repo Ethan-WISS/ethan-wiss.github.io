@@ -10,6 +10,9 @@
   --accent: #B84A20;
   --accent-hover: #9A3D1A;
   --hex-grid-opacity: 0.35;
+  /* Hexagones des soft skills : toujours foncés, orange vif */
+  --cell-fill: rgb(20 23 26 / 0.9);
+  --cell-accent: #D1602D;
 
   --sans: 'Inter Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -22,12 +25,14 @@
   :root:not([data-theme='light']) {
     --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
     --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+    --cell-fill: rgb(20 23 26 / 0.72);
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
   --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+    --cell-fill: rgb(20 23 26 / 0.72);
   color-scheme: dark;
 }
 
