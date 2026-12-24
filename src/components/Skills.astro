@@ -1,6 +1,7 @@
 ---
 import { skills, languages } from '../data/content';
 import { iconStyle } from '../data/icons';
+import NextArrow from './NextArrow.astro';
 ---
 <section id="competences">
   <div class="container">
@@ -18,11 +19,12 @@ import { iconStyle } from '../data/icons';
       </div>
     </dl>
   </div>
+  <NextArrow to="passions" />
 </section>
 
 <style>
   .skills { margin: 0; border-top: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
   dt { font-size: 0.8rem; color: var(--accent); padding-top: 0.2rem; }
   dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .tag { color: var(--text); }

@@ -1,0 +1,11 @@
+---
+// Cadre biseauté : logo PNG en couleur, SVG en icône couleur d'accent, sinon initiales.
+const { title, logo } = Astro.props as { title: string; logo?: string };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const initials = title.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+---
+<span class="badge" aria-hidden="true">
+  {!logo ? <span class="mono">{initials}</span>
+    : logo.endsWith('.svg') ? <span class="icon" style={`--logo: url('${base}/logos/${logo}')`}></span>
+    : <img src={`${base}/logos/${logo}`} alt="" width="40" height="40" loading="lazy" />}
+</span>

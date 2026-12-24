@@ -52,13 +52,22 @@ a:hover { color: var(--accent-hover); text-decoration: underline; text-underline
 .mono { font-family: var(--mono); }
 
 /* ---------- Sections ---------- */
-section { padding-block: 5rem; border-top: 1px solid var(--line); }
+/* Chaque section occupe un écran ; la flèche ↓ mène à la suivante */
+section {
+  min-height: 100svh;
+  display: flex; flex-direction: column;
+  padding-block: 1.5rem 1rem;
+  border-top: 1px solid var(--line);
+}
+section > .container { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+.next-arrow { align-self: center; margin-top: 1rem; font-size: 1rem; padding: 0.3rem 1.2rem; color: var(--muted); }
 
 .section-head {
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 }
 .section-head .num { font: 500 0.8rem var(--mono); color: var(--accent); }
 .section-head h2 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }

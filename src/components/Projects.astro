@@ -1,14 +1,15 @@
 ---
 import { projects } from '../data/content';
 import { iconStyle } from '../data/icons';
+import Badge from './Badge.astro';
+import NextArrow from './NextArrow.astro';
 const filters = [
   { id: 'all', label: 'Tous' },
   { id: 'perso', label: 'Perso' },
   { id: 'uni', label: 'Universitaire' },
 ];
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const initials = (t: string) => t.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+const catLabel = (c: string) => (c === 'uni' ? 'Universitaire' : 'Perso');
 ---
 <section id="projets">
   <div class="container">
@@ -18,64 +19,107 @@ const sorted = [...projects].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
         <button class:list={['hex', { active: i === 0 }]} type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
       ))}
     </div>
-    <ul class="grid">
-      {sorted.map((p) => (
-        <li class="card" data-cat={p.category}>
-          <p class="mono meta">
-            <span class="cat">{p.category === 'uni' ? 'Universitaire' : 'Perso'}</span>
-            {p.year && <span>{p.year}</span>}
-          </p>
-          <div class="title">
-            <span class="badge" aria-hidden="true">
-              {!p.logo ? <span class="mono">{initials(p.title)}</span>
-                : p.logo.endsWith('.svg') ? <span class="icon" style={`--logo: url('${base}/logos/${p.logo}')`}></span>
-                : <img src={`${base}/logos/${p.logo}`} alt="" width="40" height="40" loading="lazy" />}
-            </span>
-            <h3>{p.title}</h3>
-          </div>
-          <p class="context">{p.context}</p>
-          <p class="desc">{p.description}</p>
-          <div class="tags">{p.tags.map((t) => <span class="hex tag">{iconStyle(t) && <span class="ticon" aria-hidden="true" style={iconStyle(t)}></span>}{t}</span>)}</div>
-          {p.repo && <a class="mono repo" href={p.repo} target="_blank" rel="noopener">Voir le dépôt →</a>}
-        </li>
-      ))}
-    </ul>
+    <div class="layout">
+      <ul class="grid">
+        {sorted.map((p, i) => (
+          <li data-cat={p.category}>
+            <button class:list={['card', { selected: i === 0 }]} type="button" data-idx={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`projet-${i}`}>
+              <Badge title={p.title} logo={p.logo} />
+              <span class="card-text">
+                <span class="card-title">{p.title}</span>
+                <span class="mono card-meta">{catLabel(p.category)}{p.year && ` · ${p.year}`}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="detail" aria-live="polite">
+        {sorted.map((p, i) => (
+          <article id={`projet-${i}`} hidden={i !== 0}>
+            <p class="mono meta"><span class="cat">{catLabel(p.category)}</span>{p.year && <span>{p.year}</span>}</p>
+            <div class="title">
+              <Badge title={p.title} logo={p.logo} />
+              <h3>{p.title}</h3>
+            </div>
+            <p class="context">{p.context}</p>
+            <p class="desc">{p.description}</p>
+            <div class="tags">{p.tags.map((t) => <span class="hex tag">{iconStyle(t) && <span class="ticon" aria-hidden="true" style={iconStyle(t)}></span>}{t}</span>)}</div>
+            {p.repo && <a class="mono repo" href={p.repo} target="_blank" rel="noopener">Voir le dépôt →</a>}
+          </article>
+        ))}
+      </div>
+    </div>
   </div>
+  <NextArrow to="competences" />
 </section>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('.card');
-  buttons.forEach((btn) =>
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = [...document.querySelectorAll<HTMLButtonElement>('.card')];
+  const panels = document.querySelectorAll<HTMLElement>('.detail article');
+
+  const select = (idx: number) => {
+    cards.forEach((c, i) => {
+      c.classList.toggle('selected', i === idx);
+      c.setAttribute('aria-pressed', String(i === idx));
+    });
+    panels.forEach((p, i) => (p.hidden = i !== idx));
+  };
+
+  cards.forEach((c, i) => c.addEventListener('click', () => select(i)));
+
+  filterButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
       const f = btn.dataset.filter;
-      buttons.forEach((b) => {
+      filterButtons.forEach((b) => {
         b.classList.toggle('active', b === btn);
         b.setAttribute('aria-pressed', String(b === btn));
       });
-      cards.forEach((c) => (c.hidden = f !== 'all' && c.dataset.cat !== f));
+      cards.forEach((c) => (c.parentElement!.hidden = f !== 'all' && c.parentElement!.dataset.cat !== f));
+      // Si le projet affiché vient d'être masqué, afficher le premier projet visible
+      const current = cards.findIndex((c) => c.classList.contains('selected'));
+      if (cards[current].parentElement!.hidden) select(cards.findIndex((c) => !c.parentElement!.hidden));
     }),
   );
 </script>
 
 <style>
-  .filters { display: flex; gap: 0.6rem; margin-bottom: 2rem; }
+  .filters { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: start; }
   .grid {
     list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    display: grid; grid-template-columns: repeat(3, 1fr);
     border-top: 1px solid var(--line); border-left: 1px solid var(--line);
   }
-  .card { display: flex; flex-direction: column; padding: 1.5rem; background: var(--bg); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .grid li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .grid li[hidden] { display: none; }
+  .card {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; height: 100%;
+    padding: 0.85rem 0.9rem; border: 0; background: var(--bg); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer;
+  }
   .card:hover { background: var(--surface); }
-  .card[hidden] { display: none; }
+  .card.selected { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+  .card-text { display: flex; flex-direction: column; min-width: 0; }
+  .card-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+  .card-meta { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+  .card.selected .card-title { color: var(--accent); }
+
+  .detail article { position: relative; isolation: isolate; padding: 1.5rem; border: 1px solid var(--line); background: var(--surface); }
+  .detail article[hidden] { display: none; }
   .meta { display: flex; justify-content: space-between; margin: 0; font-size: 0.75rem; color: var(--muted); }
   .cat { color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
   .title { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
-  h3 { margin: 0; font-size: 1.15rem; font-weight: 600; }
-  .context { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
-  .desc { margin: 0.9rem 0 1.2rem; font-size: 0.95rem; flex: 1; }
+  h3 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+  .context { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  .desc { margin: 0.9rem 0 1.2rem; font-size: 0.95rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tag { --hex-fill: var(--bg); }
-  .card:hover .tag { --hex-fill: var(--surface); }
-  .repo { margin-top: 1.2rem; font-size: 0.8rem; }
+  .tag { --hex-fill: var(--surface); }
+  .repo { display: inline-block; margin-top: 1.2rem; font-size: 0.8rem; }
+  .detail :global(.badge::before) { background: var(--bg); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>

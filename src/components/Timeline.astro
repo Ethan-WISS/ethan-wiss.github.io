@@ -1,5 +1,6 @@
 ---
 import { timeline } from '../data/content';
+import NextArrow from './NextArrow.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <section id="parcours">
@@ -22,11 +23,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       ))}
     </ol>
   </div>
+  <NextArrow to="projets" />
 </section>
 
 <style>
   .timeline { list-style: none; margin: 0; padding: 0 0 0 2rem; border-left: 1px solid var(--line); }
-  .timeline > li { position: relative; padding-bottom: 2.5rem; }
+  .timeline > li { position: relative; padding-bottom: 1.25rem; }
   .timeline > li:last-child { padding-bottom: 0; }
   .node {
     position: absolute; left: calc(-2rem - 7px); top: 0.3rem;
@@ -50,6 +52,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .meta span { color: var(--accent); }
   h3 { margin: 0.3rem 0 0; font-size: 1.15rem; font-weight: 600; }
   .place { margin: 0; color: var(--muted); }
-  ul { margin: 0.75rem 0 0; padding-left: 1.1rem; max-width: 44rem; }
+  ul { margin: 0.35rem 0 0; padding-left: 1.1rem; max-width: 44rem; }
   ul li::marker { color: var(--accent); }
 </style>
