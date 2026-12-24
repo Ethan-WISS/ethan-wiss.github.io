@@ -1,0 +1,42 @@
+---
+import { timeline } from '../data/content';
+---
+<section id="parcours">
+  <div class="container">
+    <div class="section-head"><span class="num">01</span><h2>Parcours</h2></div>
+    <ol class="timeline">
+      {timeline.map((t) => (
+        <li>
+          <span class="node" aria-hidden="true"></span>
+          <p class="mono meta">{t.period} · <span>{t.kind}</span></p>
+          <h3>{t.title}</h3>
+          <p class="place">{t.place}</p>
+          <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 2rem; border-left: 1px solid var(--line); }
+  .timeline > li { position: relative; padding-bottom: 2.5rem; }
+  .timeline > li:last-child { padding-bottom: 0; }
+  .node {
+    position: absolute; left: calc(-2rem - 7px); top: 0.3rem;
+    width: 14px; height: 16px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+  .node::after {
+    content: ''; position: absolute; inset: 3px;
+    background: var(--bg);
+    clip-path: inherit;
+  }
+  .meta { margin: 0; font-size: 0.78rem; color: var(--muted); }
+  .meta span { color: var(--accent); }
+  h3 { margin: 0.3rem 0 0; font-size: 1.15rem; font-weight: 600; }
+  .place { margin: 0; color: var(--muted); }
+  ul { margin: 0.75rem 0 0; padding-left: 1.1rem; max-width: 44rem; }
+  ul li::marker { color: var(--accent); }
+</style>

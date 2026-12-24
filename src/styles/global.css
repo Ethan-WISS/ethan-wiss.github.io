@@ -1,0 +1,111 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --bg: #F7F6F2;
+  --surface: #EFEDE6;
+  --line: #D6D2C7;
+  --text: #1F2429;
+  --muted: #5B636B;
+  --accent: #B84A20;
+  --accent-hover: #9A3D1A;
+  --hex-grid-opacity: 0.35;
+
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --bevel: 8px;
+  color-scheme: light;
+}
+
+/* Sombre : réglage de l'appareil, sauf choix explicite « clair » */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
+    --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
+  --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.container { width: min(1080px, 100% - 3rem); margin-inline: auto; }
+
+.mono { font-family: var(--mono); }
+
+/* ---------- Sections ---------- */
+section { padding-block: 5rem; border-top: 1px solid var(--line); }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+.section-head .num { font: 500 0.8rem var(--mono); color: var(--accent); }
+.section-head h2 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+.section-head::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- Forme hexagonale à contour 1px ----------
+   Le fond de l'élément = couleur du contour ; ::before, 1px plus petit, = remplissage. */
+.hex {
+  --hex-fill: var(--bg);
+  --hex-line: var(--line);
+  --hex-shape: polygon(var(--bevel) 0, calc(100% - var(--bevel)) 0, 100% 50%, calc(100% - var(--bevel)) 100%, var(--bevel) 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem calc(var(--bevel) + 0.6rem);
+  background: var(--hex-line);
+  clip-path: var(--hex-shape);
+  font: 500 0.8rem var(--mono);
+  color: var(--text);
+}
+.hex::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--hex-fill);
+  clip-path: var(--hex-shape);
+}
+
+button.hex { border: 0; cursor: pointer; }
+a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent); text-decoration: none; }
+.hex.active { --hex-line: var(--accent); --hex-fill: var(--accent); color: var(--bg); }
+.hex.active:hover { color: var(--bg); }
+
+.tag { --bevel: 6px; font-size: 0.72rem; padding: 0.2rem calc(var(--bevel) + 0.45rem); color: var(--muted); }
+
+/* ---------- Grille hexagonale de fond ---------- */
+.hex-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--hex-grid-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97' fill='none' stroke='%23999' stroke-width='0.6'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  pointer-events: none;
+}

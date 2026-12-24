@@ -1,0 +1,54 @@
+---
+import { profile } from '../data/content';
+const { links } = profile;
+---
+<header class="hero">
+  <div class="hex-grid" aria-hidden="true"></div>
+  <nav class="container topbar">
+    <span class="mono brand">EW</span>
+    <div class="nav-links mono">
+      <a href="#parcours">Parcours</a>
+      <a href="#projets">Projets</a>
+      <a href="#competences">Compétences</a>
+      <button class="hex theme-toggle" type="button" aria-label="Changer de thème">Thème</button>
+    </div>
+  </nav>
+  <div class="container hero-body">
+    <p class="mono kicker">{profile.role} — {profile.location}</p>
+    <h1>{profile.name}</h1>
+    <p class="status">{profile.status}</p>
+    <p class="tagline">{profile.tagline}</p>
+    <div class="cta">
+      <a class="hex" href={links.github} target="_blank" rel="noopener">GitHub</a>
+      <a class="hex" href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a class="hex" href={`mailto:${links.email}`}>{links.email}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme
+      ? root.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    localStorage.setItem('theme', root.dataset.theme);
+  });
+</script>
+
+<style>
+  .hero { position: relative; isolation: isolate; padding-bottom: 6rem; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+  .brand { font-weight: 700; color: var(--accent); letter-spacing: 0.1em; }
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; font-size: 0.85rem; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--accent); }
+  .hero-body { padding-top: 5rem; }
+  .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { margin: 0; font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }
+  .status { margin: 1rem 0 0; color: var(--muted); }
+  .tagline { max-width: 38rem; margin: 1.5rem 0 2.5rem; font-size: 1.2rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (max-width: 640px) { .nav-links a { display: none; } }
+</style>
