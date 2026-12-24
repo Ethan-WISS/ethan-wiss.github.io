@@ -1,0 +1,56 @@
+---
+// Guide de lecture fixe à gauche : une pastille hexagonale par section, rail qui se remplit avec le défilement
+const items = [
+  ['accueil', 'Accueil'],
+  ['parcours', 'Parcours'],
+  ['projets', 'Projets'],
+  ['competences', 'Compétences'],
+  ['passions', 'Passions'],
+];
+---
+<nav class="sidenav mono" aria-label="Sections de la page">
+  <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+  {items.map(([id, label]) => (
+    <a href={`#${id}`} data-id={id}><span class="dot" aria-hidden="true"></span><span class="lbl">{label}</span></a>
+  ))}
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.sidenav')!;
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+  const sections = links.map((a) => document.getElementById(a.dataset.id!)!);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    let current = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) current = i; });
+    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>
+
+<style>
+  .sidenav {
+    position: fixed; left: 1.5rem; top: 50%; z-index: 50; transform: translateY(-50%);
+    display: none; flex-direction: column; gap: 1.75rem; font-size: 0.72rem;
+  }
+  @media (min-width: 1200px) and (hover: hover) { .sidenav { display: flex; } }
+  .rail { position: absolute; left: 6px; top: 7px; bottom: 7px; width: 2px; background: var(--line); }
+  .fill { position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); background: var(--accent); }
+  a { position: relative; display: flex; align-items: center; gap: 0.7rem; color: var(--muted); text-decoration: none; }
+  .dot {
+    flex: none; width: 14px; height: 16px; background: var(--line);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+  .lbl { visibility: hidden; padding: 0.1rem 0.35rem; background: var(--bg); white-space: nowrap; }
+  a:hover .lbl { visibility: visible; color: var(--text); }
+  a:hover .dot { background: var(--text); }
+  a[aria-current] .dot { background: var(--accent); }
+  a[aria-current] { color: var(--accent); }
+  /* Assez de marge à gauche du contenu : le nom de la section en cours reste affiché */
+  @media (min-width: 1360px) { a[aria-current] .lbl { visibility: visible; } }
+</style>
