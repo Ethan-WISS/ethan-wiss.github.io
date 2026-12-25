@@ -8,8 +8,8 @@
   --text: #15191D;
   --muted: #3F464D;
   --accent: #E44E14; /* formes : hexagones, icônes, barres */
-  --accent-text: #A0340A; /* textes et liens : plus foncé pour rester lisible */
-  --accent-hover: #7A2408;
+  --accent-text: #7A2B0C; /* textes et liens : plus foncé pour rester lisible */
+  --accent-hover: #5E2008;
   --hex-grid-opacity: 0.55;
   /* Hexagones des soft skills : toujours foncés, orange vif */
   --cell-fill: rgb(20 23 26 / 0.9);
