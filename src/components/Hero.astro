@@ -181,10 +181,10 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
 <style>
   .hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; padding-bottom: 1.5rem; }
   .topbar { display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
-  .brand { font-weight: 700; color: var(--accent); letter-spacing: 0.1em; }
+  .brand { font-weight: 700; color: var(--accent-text); letter-spacing: 0.1em; }
   .nav-links { display: flex; gap: 1.5rem; align-items: center; font-size: 0.85rem; }
   .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover { color: var(--accent-text); }
   /* Le bouton annonce le thème vers lequel il bascule ; géré en CSS pour être juste dès l'affichage */
   .to-light { display: none; }
   :global(:root[data-theme='dark']) .to-dark { display: none; }
@@ -214,13 +214,13 @@ const rows = [softSkills.slice(0, 3), softSkills.slice(3, 5), softSkills.slice(5
     .softskills { --w: min(100px, calc((100vw - 3rem - 16px) / 3)); --gap: 8px; }
     .cell { font-size: 0.66rem; }
   }
-  .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .kicker { margin: 0 0 1rem; font-size: 0.8rem; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; }
   h1 { margin: 0; font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }
   .status { margin: 1rem 0 0; color: var(--muted); }
   .tagline { max-width: 38rem; margin: 1.5rem 0 0; font-size: 1.2rem; }
   .side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0; }
-  .cta a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .cta a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .cta a { overflow-wrap: anywhere; }
   .cta a:hover { --hex-line: var(--accent); color: var(--accent-hover); text-decoration: underline; text-decoration-thickness: 2px; }
   @media (max-width: 640px) { .nav-links a { display: none; } }

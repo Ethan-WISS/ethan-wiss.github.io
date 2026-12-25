@@ -41,12 +41,12 @@ const used = new Set(projects.flatMap((p) => p.tags));
 <style>
   .skills { margin: 0; border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
-  dt { font-size: 0.8rem; color: var(--accent); padding-top: 0.2rem; }
+  dt { font-size: 0.8rem; color: var(--accent-text); padding-top: 0.2rem; }
   dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .tag { color: var(--text); }
   /* Liée à des projets : soulignement pointillé, contour orange au survol */
   .tag.linked { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--accent); }
-  .tag.linked:hover { --hex-line: var(--accent); color: var(--accent); }
+  .tag.linked:hover { --hex-line: var(--accent); color: var(--accent-text); }
   .langs { flex-direction: column; gap: 0.35rem; }
   .lang { display: flex; align-items: center; gap: 0.6rem; }
   .lang img { flex: none; outline: 1px solid var(--line); }
