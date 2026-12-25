@@ -7,8 +7,7 @@
   --line: #9C917C;
   --text: #15191D;
   --muted: #3F464D;
-  --accent: #E44E14; /* formes : hexagones, icônes, barres */
-  --accent-text: #7A2B0C; /* textes et liens : plus foncé pour rester lisible */
+  --accent: #7A2B0C;
   --accent-hover: #5E2008;
   --hex-grid-opacity: 0.55;
   /* Hexagones des soft skills : toujours foncés, orange vif */
@@ -25,14 +24,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
-    --muted: #9AA3AB; --accent: #D1602D; --accent-text: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+    --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
     --cell-fill: rgb(20 23 26 / 0.72);
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   --bg: #14171A; --surface: #1C2127; --line: #2C333B; --text: #E6E3DC;
-  --muted: #9AA3AB; --accent: #D1602D; --accent-text: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
+  --muted: #9AA3AB; --accent: #D1602D; --accent-hover: #E0784A; --hex-grid-opacity: 0.5;
     --cell-fill: rgb(20 23 26 / 0.72);
   color-scheme: dark;
 }
@@ -50,7 +49,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent-text); text-decoration: none; }
+a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -78,7 +77,7 @@ section > .container { flex: 1; display: flex; flex-direction: column; justify-c
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
-.section-head .num { font: 500 0.8rem var(--mono); color: var(--accent-text); }
+.section-head .num { font: 500 0.8rem var(--mono); color: var(--accent); }
 .section-head h2 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
 .section-head::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
@@ -109,8 +108,8 @@ section > .container { flex: 1; display: flex; flex-direction: column; justify-c
 }
 
 button.hex { border: 0; cursor: pointer; }
-a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent-text); text-decoration: none; }
-.hex.active, .hex.active:hover { --hex-line: var(--accent); --hex-fill: var(--accent); color: #14171A; }
+a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent); text-decoration: none; }
+.hex.active { --hex-line: var(--accent); --hex-fill: var(--accent); color: var(--bg); }
 .hex.active:hover { color: var(--bg); }
 
 /* Logo dans un tag : le SVG sert de masque, prend la couleur du texte du tag */
@@ -138,7 +137,7 @@ a.hex:hover, button.hex:hover { --hex-line: var(--accent); color: var(--accent-t
   display: grid; place-items: center;
   width: 48px; height: 48px;
   background: var(--line); clip-path: var(--shape);
-  font-size: 0.8rem; font-weight: 600; color: var(--accent-text);
+  font-size: 0.8rem; font-weight: 600; color: var(--accent);
 }
 .badge::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--surface); clip-path: var(--shape); }
 .badge img { width: 40px; height: 40px; object-fit: contain; }
